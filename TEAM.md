@@ -8,7 +8,7 @@
 |---|---|---|
 | 1 | Rishin Diwan | Collaborative project development |
 | 2 | Tanish Khandelwal | Collaborative project development |
-| 3 | Paridhi Gupta | Collaborative project development |
+| 3 | Paridhi Karnat | Collaborative project development |
 | 4 | Bhavishya Gupta | Collaborative project development |
 
 ### Faculty Mentor
