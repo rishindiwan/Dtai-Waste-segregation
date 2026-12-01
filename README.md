@@ -172,3 +172,21 @@ The current dashboard prototype demonstrates the intended system workflow and de
 
 **Repository:** [Dtai-Waste-segregation](https://github.com/rishindiwan/Dtai-Waste-segregation)  
 **Live Project:** [Open Dashboard](https://rishindiwan.github.io/Dtai-Waste-segregation/)
+
+## Project Team
+
+**DTAI Group Project – Group 1**  
+**JK Lakshmipat University**
+
+| S. No. | Name |
+|---|---|
+| 1 | Rishin Diwan |
+| 2 | Tanish Khandelwal |
+| 3 | Paridhi Gupta |
+| 4 | Bhavishya Gupta |
+
+**Faculty Mentor:** Devika Arunadevi Tiwari
+
+**Contribution:** All team members contributed collaboratively to project research, planning, development, documentation and presentation.
+
+For detailed team information, see [TEAM.md](TEAM.md).
