@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Waste Segregation | Smart Bin Dashboard</title>
+<style>
+:root{--bg:#f3f6fa;--panel:#fff;--ink:#172334;--muted:#718096;--line:#e5ebf2;--green:#159b65;--blue:#3478df;--amber:#d88b16;--red:#d94848;--navy:#102033;--shadow:0 8px 28px rgba(28,48,74,.07)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+button,input,select{font:inherit}.app{max-width:1240px;margin:auto;padding:24px}
+header{background:linear-gradient(120deg,#102033,#1d3852);color:white;border-radius:20px;padding:24px 28px;box-shadow:var(--shadow)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px}.brand{display:flex;gap:13px;align-items:center}.logo{width:46px;height:46px;border-radius:13px;background:#159b65;display:grid;place-items:center;font-size:25px}
+h1{font-size:clamp(23px,3vw,32px);margin:15px 0 3px}header p{margin:0;color:#c5d2df}.eyebrow{font-size:11px;letter-spacing:1.3px;color:#a9bacb;font-weight:800}
+.status{padding:7px 12px;border-radius:30px;background:#164e3c;color:#a8f0cb;font-size:12px;font-weight:800}.status.off{background:#642f35;color:#ffc4c4}
+.nav{display:flex;gap:8px;margin-top:22px;flex-wrap:wrap}.nav button{border:1px solid #496176;color:#dce7f1;background:transparent;padding:9px 15px;border-radius:10px;cursor:pointer}.nav button.active{background:#fff;color:#14263a;border-color:white;font-weight:700}
+main{padding-top:22px}.section{display:none}.section.active{display:block}.section-title{display:flex;align-items:end;justify-content:space-between;gap:12px;margin:0 0 15px}.section-title h2{margin:0;font-size:20px}.muted{color:var(--muted);font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:var(--shadow)}.metric-label{color:var(--muted);font-size:13px}.metric{font-size:30px;font-weight:800;letter-spacing:-1px;margin:5px 0}.metric small{font-size:14px;letter-spacing:0;color:var(--muted)}.metric-icon{font-size:22px;float:right}.good{color:var(--green)}.blue{color:var(--blue)}.warning{color:var(--amber)}.danger{color:var(--red)}
+.two{display:grid;grid-template-columns:1.2fr .8fr;gap:14px;margin-top:14px}.card h3{margin:0 0 15px;font-size:16px}.bin{margin:15px 0}.bin-head{display:flex;justify-content:space-between;align-items:center;font-weight:700}.track{height:12px;background:#edf1f5;border-radius:20px;overflow:hidden;margin:9px 0 5px}.fill{height:100%;border-radius:20px;transition:width .3s}.fill.wet{background:var(--green)}.fill.dry{background:var(--blue)}.bin-foot{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
+.alert{padding:12px 14px;border-radius:12px;background:#eaf7f0;color:#176341;font-size:13px;margin-top:10px}.alert.warn{background:#fff4df;color:#86550c}.alert.bad{background:#fff0f0;color:#a52f2f}
+.sensor-list{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.sensor{border:1px solid var(--line);border-radius:12px;padding:13px}.sensor strong{display:block;margin:4px 0}.sensor span{font-size:12px;color:var(--muted)}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:14px}.field{margin:12px 0}.field label{display:block;font-size:13px;font-weight:700;margin-bottom:7px}.field select,.field input[type=range]{width:100%}.field select{padding:10px;border:1px solid var(--line);border-radius:9px;background:white;color:var(--ink)}
+button.primary{border:0;border-radius:10px;background:var(--green);color:white;font-weight:800;padding:11px 16px;cursor:pointer}button.secondary{border:1px solid var(--line);border-radius:10px;background:white;color:var(--ink);padding:10px 14px;cursor:pointer}button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid #91b9fa;outline-offset:2px}
+.result{border-radius:13px;background:#f1f7f4;padding:15px;margin-top:12px}.result strong{font-size:23px;display:block}.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:11px 9px;border-bottom:1px solid var(--line);white-space:nowrap}th{color:var(--muted);font-weight:700}.tag{display:inline-block;padding:4px 8px;border-radius:20px;font-size:11px;font-weight:800;background:#e8f5ee;color:#16714b}.tag.dry{background:#eaf1ff;color:#285db0}.tag.warn{background:#fff3dd;color:#98600a}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:24px 0 10px}
+@media(max-width:850px){.grid{grid-template-columns:repeat(2,1fr)}.two{grid-template-columns:1fr}}@media(max-width:560px){.app{padding:12px}.controls{grid-template-columns:1fr}.sensor-list{grid-template-columns:1fr 1fr}.card{padding:14px}header{padding:19px}.metric{font-size:26px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+ <div class="top">
+  <div class="brand"><div class="logo">♻</div><div><div style="font-weight:800">SMART BIN</div><div class="eyebrow">AI WASTE MANAGEMENT SYSTEM</div></div></div>
+  <div id="connection" class="status">● SIMULATION ONLINE</div>
+ </div>
+ <h1>AI Waste Segregation Dashboard</h1>
+ <p>JK Lakshmipat University · DTAI Group Project · Group 1</p>
+ <nav class="nav" aria-label="Dashboard navigation">
+  <button class="active" data-tab="overview">Overview</button><button data-tab="demo">Live Demo</button><button data-tab="sensors">Sensors</button><button data-tab="activity">Activity Log</button>
+ </nav>
+</header>
+<main>
+<section id="overview" class="section active">
+ <div class="section-title"><h2>System overview</h2><span class="muted" id="clock"></span></div>
+ <div class="grid">
+  <div class="card"><span class="metric-icon">💧</span><div class="metric-label">Wet bin level</div><div class="metric good" id="wetMetric">38<small>%</small></div><div class="muted" id="wetState">Normal capacity</div></div>
+  <div class="card"><span class="metric-icon">♻️</span><div class="metric-label">Dry bin level</div><div class="metric blue" id="dryMetric">56<small>%</small></div><div class="muted" id="dryState">Normal capacity</div></div>
+  <div class="card"><span class="metric-icon">🧠</span><div class="metric-label">Last AI prediction</div><div class="metric" id="aiMetric">—</div><div class="muted" id="confidenceMetric">Awaiting item</div></div>
+  <div class="card"><span class="metric-icon">⚙️</span><div class="metric-label">Servo motor</div><div class="metric" id="servoMetric">Standby</div><div class="muted">Sorting mechanism</div></div>
+ </div>
+ <div class="two">
+  <div class="card"><h3>Bin capacity monitoring</h3>
+   <div class="bin"><div class="bin-head"><span>🟢 Wet waste bin</span><span id="wetPct">38%</span></div><div class="track"><div class="fill wet" id="wetBar" style="width:38%"></div></div><div class="bin-foot"><span>Ultrasonic sensor 1</span><span id="wetCapacity">62% available</span></div></div>
+   <div class="bin"><div class="bin-head"><span>🔵 Dry waste bin</span><span id="dryPct">56%</span></div><div class="track"><div class="fill dry" id="dryBar" style="width:56%"></div></div><div class="bin-foot"><span>Ultrasonic sensor 2</span><span id="dryCapacity">44% available</span></div></div>
+  </div>
+  <div class="card"><h3>System alerts</h3><div id="alerts"><div class="alert">✓ All bins operating within capacity limits.</div></div><div class="field"><label><input id="alertToggle" type="checkbox" checked> Enable dashboard alerts</label></div><div class="muted">Alert threshold: 80% full</div></div>
+ </div>
+ <div class="card" style="margin-top:14px"><h3>Hardware connection status</h3><div class="sensor-list">
+  <div class="sensor">📷 <strong>ESP32-CAM</strong><span>Camera module · Simulated ready</span></div><div class="sensor">🧠 <strong>MobileNet CNN</strong><span>Wet/dry classifier · Simulated</span></div><div class="sensor">💧 <strong>Moisture sensor</strong><span>Second verification · Simulated</span></div><div class="sensor">⚙️ <strong>Servo motor</strong><span>Sorting actuator · Simulated</span></div><div class="sensor">📡 <strong>Ultrasonic sensors</strong><span>Two bin-level inputs · Simulated</span></div><div class="sensor">📶 <strong>Wi-Fi dashboard</strong><span>Monitoring link · Simulated</span></div>
+ </div></div>
+</section>
+<section id="demo" class="section">
+ <div class="section-title"><h2>Waste classification demo</h2><span class="muted">Test the project decision logic</span></div>
+ <div class="controls">
+  <div class="card">
+   <h3>1. Select waste item</h3>
+   <div class="field"><label for="item">Waste sample</label><select id="item">
+    <option value="banana">Banana peel — wet</option><option value="bottle">Plastic bottle — dry</option><option value="paper">Damp paper — disagreement, low AI confidence</option><option value="plastic">Moist plastic bottle — disagreement, high AI confidence</option><option value="food">Food leftovers — wet</option>
+   </select></div>
+   <div class="field"><label for="ai">AI classification</label><select id="ai"><option>Wet</option><option>Dry</option></select></div>
+   <div class="field"><label for="confidence">AI confidence: <b id="confidenceValue">96%</b></label><input id="confidence" type="range" min="0" max="100" value="96"></div>
+   <div class="field"><label for="moisture">Moisture reading: <b id="moistureValue">82%</b></label><input id="moisture" type="range" min="0" max="100" value="82"></div>
+   <button class="primary" id="classify">Run classification & sorting →</button>
+  </div>
+  <div class="card">
+   <h3>2. Decision engine</h3>
+   <div class="sensor-list"><div class="sensor">AI result<strong id="aiOutput">Wet</strong><span>MobileNet prediction</span></div><div class="sensor">Sensor result<strong id="moistOutput">Wet</strong><span>Moisture cross-check</span></div></div>
+   <div id="decisionReason" class="alert">Both checks agree.</div>
+   <div class="result"><span class="muted">FINAL CLASSIFICATION</span><strong id="finalResult">WET WASTE</strong><span id="destination">Destination: Wet bin</span></div>
+   <div class="field"><b>Servo motor</b><div id="servoResult" class="muted">Waiting for classification.</div></div>
+  </div>
+ </div>
+ <p class="muted">Decision rule from the project: if AI and moisture agree, follow their shared result. If they disagree, use AI when confidence ≥80%; otherwise follow the moisture sensor.</p>
+</section>
+<section id="sensors" class="section">
+ <div class="section-title"><h2>Sensor control centre</h2><span class="muted">Illustrative test readings</span></div>
+ <div class="controls">
+  <div class="card"><h3>Ultrasonic sensor 1 · Wet bin</h3><div class="metric good" id="wetSensorMetric">38%</div><div class="field"><label for="wetRange">Simulated fill level</label><input id="wetRange" type="range" min="0" max="100" value="38"></div><div class="muted">Distance readings are represented here as estimated fill percentage.</div></div>
+  <div class="card"><h3>Ultrasonic sensor 2 · Dry bin</h3><div class="metric blue" id="drySensorMetric">56%</div><div class="field"><label for="dryRange">Simulated fill level</label><input id="dryRange" type="range" min="0" max="100" value="56"></div><div class="muted">Staff alert is triggered at 80% capacity.</div></div>
+ </div>
+ <div class="card" style="margin-top:14px"><h3>Connectivity</h3><p id="wifiText">● Wi-Fi dashboard connection simulated as online.</p><button class="secondary" id="wifiToggle">Toggle connection simulation</button></div>
+</section>
+<section id="activity" class="section">
+ <div class="section-title"><h2>Sorting activity log</h2><button class="secondary" id="clearLog">Clear log</button></div>
+ <div class="card table-wrap"><table><thead><tr><th>Time</th><th>Waste item</th><th>Classification</th><th>Destination</th><th>Status</th></tr></thead><tbody id="log"><tr><td colspan="5" class="muted">No sorting operations yet. Run a demo to add an entry.</td></tr></tbody></table></div>
+</section>
+</main>
+<footer>AI Powered Waste Segregation · Interactive front-end simulation · Not connected to physical hardware</footer>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+let wet=38,dry=56,logEntries=[],lastResult=null;
+const presets={
+ banana:{item:'Banana peel',ai:'Wet',confidence:96,moisture:82},
+ bottle:{item:'Plastic bottle',ai:'Dry',confidence:98,moisture:8},
+ paper:{item:'Damp paper',ai:'Dry',confidence:74,moisture:68},
+ plastic:{item:'Moist plastic bottle',ai:'Dry',confidence:91,moisture:75},
+ food:{item:'Food leftovers',ai:'Wet',confidence:94,moisture:91}
+};
+function updateClock(){$('clock').textContent=new Date().toLocaleString()}
+function updateBins(){
+ $('wetMetric').innerHTML=wet+'<small>%</small>';$('dryMetric').innerHTML=dry+'<small>%</small>';
+ $('wetPct').textContent=wet+'%';$('dryPct').textContent=dry+'%';
+ $('wetBar').style.width=wet+'%';$('dryBar').style.width=dry+'%';
+ $('wetCapacity').textContent=(100-wet)+'% available';$('dryCapacity').textContent=(100-dry)+'% available';
+ $('wetState').textContent=wet>=80?'Nearly full':wet>=60?'Filling up':'Normal capacity';
+ $('dryState').textContent=dry>=80?'Nearly full':dry>=60?'Filling up':'Normal capacity';
+ $('wetSensorMetric').textContent=wet+'%';$('drySensorMetric').textContent=dry+'%';
+ $('wetRange').value=wet;$('dryRange').value=dry;
+ const alerts=[];
+ if(wet>=80)alerts.push('Wet waste bin is nearly full. Please arrange collection.');
+ if(dry>=80)alerts.push('Dry waste bin is nearly full. Please arrange collection.');
+ if($('alertToggle').checked){$('alerts').innerHTML=alerts.length?alerts.map(x=>'<div class="alert bad">⚠ '+x+'</div>').join(''):'<div class="alert">✓ All bins operating within capacity limits.</div>'}
+ else $('alerts').innerHTML='<div class="alert warn">Dashboard alerts are disabled.</div>';
+}
+function setPreset(key){
+ const p=presets[key];$('ai').value=p.ai;$('confidence').value=p.confidence;$('moisture').value=p.moisture;
+ $('confidenceValue').textContent=p.confidence+'%';$('moistureValue').textContent=p.moisture+'%';
+ $('aiOutput').textContent=p.ai;$('moistOutput').textContent=p.moisture>=50?'Wet':'Dry';
+ $('aiMetric').textContent=p.ai;$('confidenceMetric').textContent=p.confidence+'% confidence';
+ $('item').dataset.name=p.item;lastResult=null;$('servoResult').textContent='Waiting for classification.';
+ $('servoMetric').textContent='Standby';
+}
+function calculate(){
+ const ai=$('ai').value,conf=Number($('confidence').value),moist=Number($('moisture').value),sensor=moist>=50?'Wet':'Dry';
+ const final=ai===sensor?ai:(conf>=80?ai:sensor);
+ const reason=ai===sensor?'Both checks agree. Follow the shared decision.':conf>=80?'Checks disagree. AI confidence is ≥80%, so AI takes priority.':'Checks disagree. AI confidence is <80%, so the moisture sensor takes priority.';
+ return {ai,conf,moist,sensor,final,reason,item:$('item').dataset.name||presets[$('item').value].item};
+}
+$('item').addEventListener('change',e=>setPreset(e.target.value));
+$('confidence').addEventListener('input',e=>$('confidenceValue').textContent=e.target.value+'%');
+$('moisture').addEventListener('input',e=>$('moistureValue').textContent=e.target.value+'%');
+$('classify').addEventListener('click',()=>{
+ const r=calculate();lastResult=r;
+ $('aiOutput').textContent=r.ai;$('moistOutput').textContent=r.sensor;
+ $('decisionReason').textContent=r.reason;
+ $('finalResult').textContent=r.final.toUpperCase()+' WASTE';
+ $('destination').textContent='Destination: '+r.final+' bin';
+ $('servoResult').textContent='✓ Tray directed to '+r.final+' bin. Sorting operation simulated.';
+ $('servoMetric').textContent=r.final;
+ if(r.final==='Wet')wet=Math.min(100,wet+5);else dry=Math.min(100,dry+5);
+ logEntries.unshift({time:new Date().toLocaleTimeString(),item:r.item,type:r.final});
+ $('aiMetric').textContent=r.ai;$('confidenceMetric').textContent=r.conf+'% confidence';
+ renderLog();updateBins();
+ document.querySelector('[data-tab="overview"]').click();
+});
+function renderLog(){
+ $('log').innerHTML=logEntries.length?logEntries.map(x=>`<tr><td>${x.time}</td><td>${x.item}</td><td><span class="tag ${x.type==='Dry'?'dry':''}">${x.type}</span></td><td>${x.type} bin</td><td>Sorted (simulated)</td></tr>`).join(''):'<tr><td colspan="5" class="muted">No sorting operations yet.</td></tr>';
+}
+document.querySelectorAll('.nav button').forEach(b=>b.addEventListener('click',()=>{
+ document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x===b));
+ document.querySelectorAll('.section').forEach(x=>x.classList.toggle('active',x.id===b.dataset.tab));
+}));
+$('wetRange').addEventListener('input',e=>{wet=+e.target.value;updateBins()});
+$('dryRange').addEventListener('input',e=>{dry=+e.target.value;updateBins()});
+$('alertToggle').addEventListener('change',updateBins);
+$('wifiToggle').addEventListener('click',()=>{
+ const on=$('connection').classList.toggle('off')===false;
+ $('connection').textContent=on?'● SIMULATION ONLINE':'● OFFLINE';
+ $('wifiText').textContent=on?'● Wi-Fi dashboard connection simulated as online.':'● Wi-Fi connection simulation is offline.';
+});
+$('clearLog').addEventListener('click',()=>{logEntries=[];renderLog()});
+setPreset('banana');updateBins();updateClock();setInterval(updateClock,30000);
+</script>
+</body>
+</html>
