@@ -52,7 +52,7 @@ The project includes a web-based dashboard prototype demonstrating the proposed 
 |---|---|
 | Rishin Diwan | Project development and research |
 | Tanish Khandelwal | Project development and research |
-| Paridhi Gupta | Project development and research |
+| Paridhi Karnat | Project development and research |
 | Bhavishya Gupta | Project development and research |
 
 All team members contributed to the project.
